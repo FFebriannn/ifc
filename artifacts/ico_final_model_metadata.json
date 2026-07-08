@@ -1,0 +1,153 @@
+{
+  "profile": "dashboard",
+  "best_model_name": "Gradient Boosting",
+  "target": "is_funded",
+  "target_column": "is_funded",
+  "target_definition": "is_funded = 1 jika received_money memiliki nilai dana valid; 0 jika Pending/tidak valid.",
+  "display_metric_name": "Funding Confidence",
+  "best_threshold": 0.47,
+  "selection_metric": "Pending-focused score = 0.45*F1_Pending + 0.30*Recall_Pending + 0.20*F1_Macro + 0.05*AUC_ROC",
+  "test_metrics": {
+    "Threshold": 0.47,
+    "Accuracy": 0.6203703703703703,
+    "Precision_Funded": 0.8450704225352113,
+    "Recall_Funded": 0.6666666666666666,
+    "F1_Funded": 0.7453416149068323,
+    "Precision_Pending": 0.1891891891891892,
+    "Recall_Pending": 0.3888888888888889,
+    "F1_Pending": 0.2545454545454545,
+    "F1_Macro": 0.4999435347261434,
+    "AUC_ROC": 0.5765432098765432,
+    "Selection_Score": 0.360027988651177
+  },
+  "all_features": [
+    "category_clean",
+    "role_of_token_clean",
+    "token_type_clean",
+    "fundraising_goal_amount_log",
+    "fundraising_goal_missing",
+    "interest_level",
+    "accepts_ETH",
+    "accepts_BTC",
+    "accepts_USDT",
+    "accepts_USDC",
+    "accepts_BNB",
+    "num_currencies",
+    "has_geo_restriction",
+    "blocks_usa",
+    "num_blocked_countries",
+    "has_whitelist",
+    "has_personal_cap",
+    "has_token_issue_info",
+    "has_exact_dates"
+  ],
+  "categorical_features": [
+    "category_clean",
+    "role_of_token_clean",
+    "token_type_clean"
+  ],
+  "numerical_features": [
+    "fundraising_goal_amount_log",
+    "fundraising_goal_missing",
+    "interest_level",
+    "accepts_ETH",
+    "accepts_BTC",
+    "accepts_USDT",
+    "accepts_USDC",
+    "accepts_BNB",
+    "num_currencies",
+    "has_geo_restriction",
+    "blocks_usa",
+    "num_blocked_countries",
+    "has_whitelist",
+    "has_personal_cap",
+    "has_token_issue_info",
+    "has_exact_dates"
+  ],
+  "category_aliases": {
+    "blockchain": "Blockchain Service",
+    "blockchain platform": "Platform",
+    "dapp": "Platform",
+    "data service": "Blockchain Service",
+    "dex": "Exchange",
+    "trading": "Exchange",
+    "market": "Marketplace",
+    "network": "Protocol",
+    "smart contract": "Protocol",
+    "governance token": "Protocol",
+    "finance": "DeFi",
+    "investment": "DeFi",
+    "lending": "DeFi",
+    "stablecoin": "DeFi",
+    "currency": "DeFi",
+    "payments": "DeFi",
+    "verification": "Blockchain Service",
+    "mining": "Blockchain Service"
+  },
+  "core_categories": [
+    "Artificial Intelligence",
+    "Blockchain Service",
+    "DeFi",
+    "Exchange",
+    "Gaming",
+    "Marketplace",
+    "Other",
+    "Platform",
+    "Protocol",
+    "Social Network",
+    "Unknown",
+    "Wallet"
+  ],
+  "excluded_leakage_features": [
+    "received_money",
+    "received_amount",
+    "sold_coins",
+    "goal",
+    "funding_ratio",
+    "is_success"
+  ],
+  "class_mapping": {
+    "0": "Pending/Belum Terdanai",
+    "1": "Terdanai"
+  },
+  "feature_set_description": "Dashboard feature set; only fields visible in the web form.",
+  "split_strategy": "60% train, 20% validation, 20% test after deduplication",
+  "training_adjustment": {
+    "mode": "dashboard",
+    "synthetic_multiplier": 1,
+    "synthetic_high_risk_negatives": 100,
+    "synthetic_high_risk_negatives_final_refit": 100,
+    "synthetic_rows_used_only_for_training": true,
+    "raw_csv_modified": false
+  },
+  "probability_summary_on_deduplicated_dataset": {
+    "count": 539.0,
+    "mean": 0.5870455675030217,
+    "std": 0.22956701172759333,
+    "min": 0.03628496660761018,
+    "0.1%": 0.058601150779375895,
+    "0.5%": 0.08311992432861912,
+    "1%": 0.11269387219224022,
+    "5%": 0.313505967456951,
+    "10%": 0.37313024526657707,
+    "25%": 0.37313024526657707,
+    "50%": 0.6135922429109477,
+    "75%": 0.7861055957388999,
+    "90%": 0.9344539996550414,
+    "95%": 0.9565166944995648,
+    "99%": 0.988653061494004,
+    "max": 0.9992681002633407
+  },
+  "scenario_probability_check": [
+    {
+      "scenario": "dashboard_bad_sparse",
+      "funding_confidence": 0.0029972944241020015
+    },
+    {
+      "scenario": "dashboard_good_sample",
+      "funding_confidence": 0.9963557633085464
+    }
+  ],
+  "sklearn_version": "1.6.1",
+  "random_state": 42
+}

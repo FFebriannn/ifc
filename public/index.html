@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ICO Funding Confidence Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">ICO Model Dashboard</p>
+        <h1>ICO Funding Confidence</h1>
+      </div>
+      <div class="header-meta">
+        <div class="model-chip" id="topMeta">Loading model</div>
+        <div class="status-pill" id="healthStatus">Checking artifacts</div>
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="Dashboard sections">
+      <button class="tab active" data-tab="predict">Prediksi</button>
+      <button class="tab" data-tab="model">Model</button>
+      <button class="tab" data-tab="figures">Visualisasi</button>
+    </nav>
+
+    <main>
+      <section id="predict" class="tab-panel active">
+        <form id="predictionForm" class="form-grid">
+          <section class="panel form-panel">
+            <div class="panel-head">
+              <h2>Input Proyek</h2>
+              <div class="button-row">
+                <button type="button" class="ghost-button" id="fillSample">Optimis</button>
+                <button type="button" class="ghost-button danger" id="fillRisk">Risiko Tinggi</button>
+              </div>
+            </div>
+
+            <section class="form-section">
+              <h3>Profil Token</h3>
+              <div class="field-grid">
+                <div class="field">
+                  <label for="category">Kategori</label>
+                  <select id="category" name="category">
+                    <option>Platform</option>
+                    <option>Blockchain Service</option>
+                    <option>Protocol</option>
+                    <option>Gaming</option>
+                    <option>DeFi</option>
+                    <option>Marketplace</option>
+                    <option>Exchange</option>
+                    <option>Wallet</option>
+                    <option>Social Network</option>
+                    <option>Artificial Intelligence</option>
+                    <option>Other</option>
+                    <option>Unknown</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="roleOfToken">Role Token</label>
+                  <select id="roleOfToken" name="role_of_token">
+                    <option>Utility</option>
+                    <option>Governance</option>
+                    <option>Unknown</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="tokenType">Token Type</label>
+                  <select id="tokenType" name="token_type">
+                    <option>ERC20</option>
+                    <option>BEP-20</option>
+                    <option>Solana</option>
+                    <option>Own blockchain</option>
+                    <option>Polygon</option>
+                    <option>Polkadot</option>
+                    <option>ERC721</option>
+                    <option>Flow</option>
+                    <option>Unknown</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="interestLevel">Interest Level</label>
+                  <select id="interestLevel" name="interest_level">
+                    <option value="0">Not Rated</option>
+                    <option value="1">Low</option>
+                    <option value="2">Medium</option>
+                    <option value="3" selected>High</option>
+                    <option value="4">Very High</option>
+                  </select>
+                </div>
+              </div>
+            </section>
+
+            <section class="form-section">
+              <h3>Funding dan Akses</h3>
+              <div class="field-grid compact">
+                <div class="field">
+                  <label for="fundraisingGoal">Fundraising Goal USD</label>
+                  <input id="fundraisingGoal" name="fundraising_goal_amount" type="number" min="0" step="1000" value="5000000" />
+                </div>
+
+                <div class="field">
+                  <label for="blockedCountrySearch">Negara/Wilayah yang Tidak Bisa Ikut</label>
+                  <div class="country-select" id="countrySelect">
+                    <div class="country-search">
+                      <input id="blockedCountrySearch" type="search" autocomplete="off" placeholder="Cari negara atau wilayah" aria-controls="countryOptions" aria-expanded="false" />
+                    </div>
+                    <p class="field-help">Kosongkan jika tidak ada pembatasan negara.</p>
+                    <div class="country-actions">
+                      <button type="button" id="fillCommonRestrictions">Umum</button>
+                      <button type="button" id="clearBlockedCountries">Kosongkan</button>
+                    </div>
+                    <div class="selected-countries" id="selectedCountries"></div>
+                    <div class="country-options" id="countryOptions" role="listbox"></div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="form-section">
+              <h3>Payment</h3>
+              <div class="check-grid" id="paymentGroup">
+                <label><input type="checkbox" value="ETH" checked /> ETH</label>
+                <label><input type="checkbox" value="BTC" checked /> BTC</label>
+                <label><input type="checkbox" value="USDT" checked /> USDT</label>
+                <label><input type="checkbox" value="USDC" /> USDC</label>
+                <label><input type="checkbox" value="BNB" /> BNB</label>
+              </div>
+            </section>
+
+            <section class="form-section">
+              <h3>Transparansi dan Regulasi</h3>
+              <div class="check-grid">
+                <label><input name="has_exact_dates" type="checkbox" checked /> Exact Dates</label>
+                <label><input name="has_whitelist" type="checkbox" checked /> Whitelist/KYC</label>
+                <label><input name="has_personal_cap" type="checkbox" checked /> Personal Cap</label>
+                <label><input name="has_token_issue_info" type="checkbox" checked /> Token Issue Info</label>
+              </div>
+            </section>
+
+            <button class="primary-button" type="submit">Prediksi Funding Confidence</button>
+          </section>
+
+          <section class="panel result-panel">
+            <div class="panel-head">
+              <h2>Hasil</h2>
+              <span id="modelName" class="mini-pill">Model</span>
+            </div>
+            <div class="score-ring" id="scoreRing">
+              <span id="probabilityValue">-</span>
+              <small>Funding Confidence</small>
+            </div>
+            <div class="confidence-band">
+              <div class="band-track"><span id="bandMarker"></span></div>
+              <div class="band-labels">
+                <span>Rendah</span>
+                <span>Sedang</span>
+                <span>Tinggi</span>
+              </div>
+            </div>
+            <div class="result-main">
+              <strong id="predictionLabel">Belum ada prediksi</strong>
+              <span id="riskLevel">Belum dihitung.</span>
+              <small id="actionText">-</small>
+            </div>
+            <div class="metric-grid">
+              <div class="metric">
+                <span>Health Score</span>
+                <strong id="healthScore">-</strong>
+              </div>
+              <div class="metric">
+                <span>Threshold</span>
+                <strong id="thresholdUsed">-</strong>
+              </div>
+            </div>
+            <h3 class="section-label">Dimensi</h3>
+            <div class="dimension-list" id="dimensionList"></div>
+            <h3 class="section-label">Prioritas</h3>
+            <div class="what-if" id="whatIf"></div>
+          </section>
+        </form>
+      </section>
+
+      <section id="model" class="tab-panel">
+        <div class="model-layout">
+          <section class="panel">
+            <h2>Kualitas Data</h2>
+            <div class="quality-grid" id="dataQuality"></div>
+          </section>
+          <section class="panel">
+            <h2>Ringkasan Model</h2>
+            <div class="model-summary" id="modelSummary"></div>
+          </section>
+          <section class="panel">
+            <h2>Perbandingan Model</h2>
+            <div class="table-wrap">
+              <table id="validationTable"></table>
+            </div>
+          </section>
+          <section class="panel">
+            <h2>Feature Importance</h2>
+            <div id="importanceList" class="importance-list"></div>
+          </section>
+          <section class="panel">
+            <h2>Catatan Risiko</h2>
+            <div id="riskNotes" class="risk-list"></div>
+          </section>
+        </div>
+      </section>
+
+      <section id="figures" class="tab-panel">
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Visualisasi Notebook</h2>
+            <span class="mini-pill" id="figureCount">0 gambar</span>
+          </div>
+          <div class="figure-grid" id="figureGrid"></div>
+        </section>
+      </section>
+    </main>
+
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
