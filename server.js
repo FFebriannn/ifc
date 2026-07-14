@@ -181,6 +181,12 @@ async function handleApi(req, res, url) {
     const featureAudit = readCsv(
       path.join(ARTIFACT_DIR, "feature_audit.csv"),
     );
+    const featureLineage = readCsv(
+      path.join(ARTIFACT_DIR, "dashboard_feature_mapping.csv"),
+    );
+    const interestInsights = readCsv(
+      path.join(ARTIFACT_DIR, "interest_insights.csv"),
+    );
     const scenarioCheck = readCsv(
       path.join(ARTIFACT_DIR, "scenario_probability_check.csv"),
     );
@@ -194,6 +200,8 @@ async function handleApi(req, res, url) {
       validation,
       featureImportance,
       featureAudit,
+      featureLineage,
+      interestInsights,
       scenarioCheck,
       dataQuality,
       figures: getFigureList(),

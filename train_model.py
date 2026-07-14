@@ -299,7 +299,6 @@ def feature_sets():
     visible_numerical = [
         "fundraising_goal_amount_log",
         "fundraising_goal_missing",
-        "interest_level",
         "accepts_ETH",
         "accepts_BTC",
         "accepts_USDT",
@@ -352,9 +351,95 @@ def feature_sets():
             "categorical": categorical,
             "numerical": visible_numerical,
             "features": categorical + visible_numerical,
-            "description": "Dashboard feature set; only fields visible in the web form.",
+            "description": "Dashboard feature set; interest is presented as historical insight, not as a user input.",
         },
     }
+
+
+def interest_band(value):
+    if pd.isna(value):
+        return "Tidak cukup data"
+    if value >= 3.25:
+        return "Sangat Tinggi"
+    if value >= 2.5:
+        return "Tinggi"
+    if value >= 1.5:
+        return "Sedang"
+    return "Rendah"
+
+
+def build_interest_insights(df):
+    configs = [
+        ("category", ["category_clean"], "Kategori"),
+        ("token_type", ["token_type_clean"], "Token Type"),
+        ("category_token_type", ["category_clean", "token_type_clean"], "Kategori + Token Type"),
+    ]
+    rows = []
+    for dimension, group_cols, label in configs:
+        grouped = (
+            df.groupby(group_cols, dropna=False)
+            .agg(
+                rows=("interest_level", "size"),
+                avg_interest=("interest_level", "mean"),
+                funded_rate=(TARGET, "mean"),
+            )
+            .reset_index()
+        )
+        for _, row in grouped.iterrows():
+            values = {col: clean_text(row[col], default="Unknown") for col in group_cols}
+            avg_interest = float(row["avg_interest"]) if not pd.isna(row["avg_interest"]) else np.nan
+            rows.append(
+                {
+                    "dimension": dimension,
+                    "label": label,
+                    "category_clean": values.get("category_clean", ""),
+                    "token_type_clean": values.get("token_type_clean", ""),
+                    "rows": int(row["rows"]),
+                    "avg_interest": round(avg_interest, 3) if not pd.isna(avg_interest) else np.nan,
+                    "interest_band": interest_band(avg_interest),
+                    "funded_rate": round(float(row["funded_rate"]), 4) if not pd.isna(row["funded_rate"]) else np.nan,
+                }
+            )
+    return pd.DataFrame(rows)
+
+
+def dashboard_feature_mapping(features):
+    definitions = {
+        "category_clean": ("Kategori", "category", "Kategori setelah dibersihkan dan dinormalisasi."),
+        "role_of_token_clean": ("Role Token", "role_of_token", "Role token setelah dibersihkan."),
+        "token_type_clean": ("Token Type", "token_type", "Token type setelah dibersihkan."),
+        "fundraising_goal_amount_log": ("Fundraising Goal USD", "fundraising_goal", "Target fundraising dalam skala log."),
+        "fundraising_goal_missing": ("Fundraising Goal USD", "fundraising_goal", "Penanda jika target fundraising tidak tersedia."),
+        "interest_level": ("Minat Historis", "interest", "Dihitung otomatis dari data historis, bukan input manual user."),
+        "accepts_ETH": ("Payment", "accepts", "Apakah proyek menerima ETH."),
+        "accepts_BTC": ("Payment", "accepts", "Apakah proyek menerima BTC."),
+        "accepts_USDT": ("Payment", "accepts", "Apakah proyek menerima USDT."),
+        "accepts_USDC": ("Payment", "accepts", "Apakah proyek menerima USDC."),
+        "accepts_BNB": ("Payment", "accepts", "Apakah proyek menerima BNB."),
+        "num_currencies": ("Payment", "accepts", "Jumlah payment yang diterima."),
+        "has_geo_restriction": ("Negara/Wilayah yang Tidak Bisa Ikut", "cant_participate", "Apakah ada pembatasan negara."),
+        "blocks_usa": ("Negara/Wilayah yang Tidak Bisa Ikut", "cant_participate", "Apakah USA ikut dibatasi."),
+        "num_blocked_countries": ("Negara/Wilayah yang Tidak Bisa Ikut", "cant_participate", "Jumlah negara/wilayah yang dibatasi."),
+        "has_whitelist": ("Whitelist/KYC", "whitelist", "Apakah proyek memakai whitelist/KYC."),
+        "has_personal_cap": ("Personal Cap", "min_max_personal_cap", "Apakah ada batas kontribusi personal."),
+        "has_token_issue_info": ("Token Issue Info", "token_issue", "Apakah info penerbitan token tersedia."),
+        "has_exact_dates": ("Exact Dates", "start_end_date_coin_sell", "Apakah periode ICO punya tanggal jelas."),
+    }
+    rows = []
+    for feature in features:
+        ui_input, source_column, explanation = definitions.get(
+            feature,
+            ("-", "-", "Fitur turunan dari proses cleaning/modeling."),
+        )
+        rows.append(
+            {
+                "ui_input": ui_input,
+                "source_column": source_column,
+                "model_feature": feature,
+                "explanation": explanation,
+            }
+        )
+    return pd.DataFrame(rows)
 
 
 def build_preprocessor(categorical, numerical):
@@ -382,11 +467,19 @@ def build_preprocessor(categorical, numerical):
     )
 
 
-def build_models(mode):
-    if mode == "dashboard":
-        class_weight = {0: 5.0, 1: 1.0}
-    else:
-        class_weight = "balanced"
+def build_models():
+    # Catatan: notebook riset (ICO_ML_FeatureEngineering.ipynb) membandingkan 6 model,
+    # termasuk XGBoost dan SVM RBF. Untuk produksi sengaja hanya 4 model. Alasannya
+    # berbeda per model:
+    # - XGBoost di-drop karena kalah dari Gradient Boosting di cross-validation DAN
+    #   butuh library eksternal (xgboost) yang tidak ada di requirements.txt sehingga
+    #   memberatkan deploy Render.
+    # - SVM RBF di-drop murni karena kalah performa (peringkat 5 dari 6 di CV, kalah
+    #   juga dari Random Forest & Extra Trees). SVM sudah bagian scikit-learn, jadi
+    #   tidak ada masalah dependency.
+    # Tanpa "doping": semua profil memakai class_weight="balanced" standar,
+    # tanpa bobot khusus {0:5, 1:1}. Konsisten dengan notebook riset.
+    class_weight = "balanced"
     return {
         "Logistic Regression": LogisticRegression(
             max_iter=3000,
@@ -434,25 +527,12 @@ def binary_metrics(y_true, y_prob, threshold):
     }
 
 
-def selection_score(metrics, mode):
-    if mode == "dashboard":
-        return (
-            0.45 * metrics["F1_Pending"]
-            + 0.30 * metrics["Recall_Pending"]
-            + 0.20 * metrics["F1_Macro"]
-            + 0.05 * metrics["AUC_ROC"]
-        )
+def selection_score(metrics):
+    # Tanpa "doping" bobot kelas: semua profil dipilih dengan skor berfokus F1-Macro yang
+    # sama, bukan skor fokus-Pending. Sejalan dengan notebook riset (pemilihan by F1-Macro).
+    # Guardrail ketimpangan kelas ditangani lewat baris sintetis (lihat synthetic_multiplier),
+    # bukan lewat sample_weight/class_weight khusus.
     return 0.50 * metrics["F1_Macro"] + 0.30 * metrics["AUC_ROC"] + 0.20 * metrics["F1_Pending"]
-
-
-def sample_weights(y, mode):
-    if mode != "dashboard":
-        return None
-    return np.where(np.asarray(y) == 0, 5.0, 1.0)
-
-
-def model_accepts_sample_weight(model):
-    return isinstance(model, GradientBoostingClassifier)
 
 
 def make_synthetic_dashboard_rows(features, multiplier):
@@ -502,11 +582,11 @@ def add_training_adjustment(X_train, y_train, mode, features, synthetic_multipli
     return x_aug, y_aug, len(synthetic_x)
 
 
-def optimize_threshold(y_true, y_prob, mode):
+def optimize_threshold(y_true, y_prob):
     rows = []
     for threshold in np.round(np.arange(0.05, 0.96, 0.01), 2):
         metrics = binary_metrics(y_true, y_prob, threshold)
-        metrics["Selection_Score"] = selection_score(metrics, mode)
+        metrics["Selection_Score"] = selection_score(metrics)
         rows.append(metrics)
     threshold_df = pd.DataFrame(rows)
     best_row = threshold_df.loc[threshold_df["Selection_Score"].idxmax()]
@@ -531,7 +611,7 @@ def train_profile(name, mode, df_model, feature_config, out_dir, synthetic_multi
     )
 
     preprocessor = build_preprocessor(categorical, numerical)
-    models = build_models(mode)
+    models = build_models()
     validation_rows = {}
     trained = {}
     threshold_tables = []
@@ -543,16 +623,12 @@ def train_profile(name, mode, df_model, feature_config, out_dir, synthetic_multi
                 ("model", clone(model)),
             ]
         )
-        fit_kwargs = {}
-        weights = sample_weights(y_train_aug, mode)
-        if weights is not None and model_accepts_sample_weight(model):
-            fit_kwargs["model__sample_weight"] = weights
         print(f"[{name}] training {model_name}")
-        pipeline.fit(x_train_aug, y_train_aug, **fit_kwargs)
+        pipeline.fit(x_train_aug, y_train_aug)
         val_prob = pipeline.predict_proba(x_val)[:, 1]
-        best_threshold, threshold_df = optimize_threshold(y_val, val_prob, mode)
+        best_threshold, threshold_df = optimize_threshold(y_val, val_prob)
         metrics = binary_metrics(y_val, val_prob, best_threshold)
-        metrics["Selection_Score"] = selection_score(metrics, mode)
+        metrics["Selection_Score"] = selection_score(metrics)
         validation_rows[model_name] = metrics
         trained[model_name] = pipeline
         threshold_tables.append(threshold_df.assign(Model=model_name))
@@ -564,7 +640,7 @@ def train_profile(name, mode, df_model, feature_config, out_dir, synthetic_multi
 
     test_prob = best_validation_pipeline.predict_proba(x_test)[:, 1]
     test_metrics = binary_metrics(y_test, test_prob, best_threshold)
-    test_metrics["Selection_Score"] = selection_score(test_metrics, mode)
+    test_metrics["Selection_Score"] = selection_score(test_metrics)
     final_results_df = pd.DataFrame({best_model_name: test_metrics}).T
 
     x_train_val_aug, y_train_val_aug, synthetic_final_count = add_training_adjustment(
@@ -577,11 +653,7 @@ def train_profile(name, mode, df_model, feature_config, out_dir, synthetic_multi
             ("model", final_model),
         ]
     )
-    fit_kwargs = {}
-    weights = sample_weights(y_train_val_aug, mode)
-    if weights is not None and model_accepts_sample_weight(final_model):
-        fit_kwargs["model__sample_weight"] = weights
-    final_pipeline.fit(x_train_val_aug, y_train_val_aug, **fit_kwargs)
+    final_pipeline.fit(x_train_val_aug, y_train_val_aug)
 
     feature_importance_df = get_feature_importance(final_pipeline)
     probability_summary = pd.Series(final_pipeline.predict_proba(x)[:, 1]).describe(
@@ -609,6 +681,7 @@ def train_profile(name, mode, df_model, feature_config, out_dir, synthetic_multi
     threshold_df[threshold_df["Model"].eq(best_model_name)].to_csv(profile_dir / "threshold_optimization.csv", index=False)
     feature_importance_df.to_csv(profile_dir / "feature_importance.csv", index=False)
     feature_audit.to_csv(profile_dir / "feature_audit.csv", index=False)
+    dashboard_feature_mapping(features).to_csv(profile_dir / "dashboard_feature_mapping.csv", index=False)
     scenario_df.to_csv(profile_dir / "scenario_probability_check.csv", index=False)
 
     metadata = {
@@ -617,13 +690,9 @@ def train_profile(name, mode, df_model, feature_config, out_dir, synthetic_multi
         "target": TARGET,
         "target_column": TARGET,
         "target_definition": "is_funded = 1 jika received_money memiliki nilai dana valid; 0 jika Pending/tidak valid.",
-        "display_metric_name": "Funding Confidence",
+        "display_metric_name": "Prediksi Pendanaan",
         "best_threshold": best_threshold,
-        "selection_metric": (
-            "Pending-focused score = 0.45*F1_Pending + 0.30*Recall_Pending + 0.20*F1_Macro + 0.05*AUC_ROC"
-            if mode == "dashboard"
-            else "Baseline score = 0.50*F1_Macro + 0.30*AUC_ROC + 0.20*F1_Pending"
-        ),
+        "selection_metric": "Selection score = 0.50*F1_Macro + 0.30*AUC_ROC + 0.20*F1_Pending",
         "test_metrics": {key: float(value) for key, value in test_metrics.items()},
         "all_features": features,
         "categorical_features": categorical,
@@ -631,8 +700,9 @@ def train_profile(name, mode, df_model, feature_config, out_dir, synthetic_multi
         "category_aliases": CATEGORY_ALIASES,
         "core_categories": sorted(CORE_CATEGORIES),
         "excluded_leakage_features": ["received_money", "received_amount", "sold_coins", "goal", "funding_ratio", "is_success"],
-        "class_mapping": {"0": "Pending/Belum Terdanai", "1": "Terdanai"},
+        "class_mapping": {"0": "Tidak Didanai", "1": "Didanai"},
         "feature_set_description": feature_config["description"],
+        "manual_interest_input": False if mode == "dashboard" else True,
         "split_strategy": "60% train, 20% validation, 20% test after deduplication",
         "training_adjustment": {
             "mode": mode,
@@ -753,6 +823,7 @@ def copy_dashboard_to_active_artifacts(out_dir):
         "all_model_threshold_optimization.csv": "all_model_threshold_optimization.csv",
         "feature_importance.csv": "feature_importance.csv",
         "feature_audit.csv": "feature_audit.csv",
+        "dashboard_feature_mapping.csv": "dashboard_feature_mapping.csv",
         "scenario_probability_check.csv": "scenario_probability_check.csv",
     }
     for src_name, dst_name in mapping.items():
@@ -806,7 +877,7 @@ def write_followup_audit(out_dir, raw, df_feat, duplicate_count, baseline, dashb
             "Normalize rare project categories into stable dashboard categories.",
             "Train separate baseline and dashboard model profiles.",
             "Use dashboard-only fields for active web predictions.",
-            "Rename probability wording to Funding Confidence.",
+            "Use prediction wording without exposing confidence percentage in the main dashboard output.",
             "Write active dashboard artifacts and separate baseline/dashboard artifacts.",
             "Write category and duplicate audit artifacts.",
         ],
@@ -831,7 +902,7 @@ def write_followup_audit(out_dir, raw, df_feat, duplicate_count, baseline, dashb
 - [x] Finalize dashboard feature contract: {len(dashboard["metadata"]["all_features"])} active features.
 - [x] Retrain baseline and dashboard models separately.
 - [x] Activate dashboard model artifacts for the web app.
-- [x] Use `Funding Confidence` wording instead of absolute funding probability.
+- [x] Use prediction wording without exposing confidence percentage in the main dashboard output.
 - [x] Save audit files: `data_quality_report.json`, `category_cleaning_audit.csv`, and `project_duplicate_audit.csv`.
 
 ## Current Model
@@ -865,6 +936,7 @@ def main():
 
     dedup_path = out_dir / "ico_clean_deduplicated.csv"
     df_feat.to_csv(dedup_path, index=False)
+    build_interest_insights(df_feat).to_csv(out_dir / "interest_insights.csv", index=False)
 
     print(f"Raw rows: {len(raw):,}")
     print(f"Deduplicated rows: {len(df_feat):,}")
@@ -885,6 +957,11 @@ def main():
         df_feat,
         feature_map["dashboard_visible"],
         out_dir,
+        # Doping ringan (guardrail): default 1 set baris sintetis proyek berisiko tinggi,
+        # bisa diatur lewat --synthetic-multiplier. Tujuannya agar dashboard tidak memberi
+        # keyakinan tinggi pada input yang jelas kosong/berisiko. Bobot kelas tetap
+        # "balanced" standar (tanpa {0:5, 1:1}). Baris sintetis HANYA dipakai saat
+        # training; metrik tetap diukur pada data asli.
         synthetic_multiplier=args.synthetic_multiplier,
     )
     copy_dashboard_to_active_artifacts(out_dir)

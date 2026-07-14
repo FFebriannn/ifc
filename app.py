@@ -14,14 +14,12 @@ from predict import (
     BEST_MODEL_NAME,
     BEST_THRESHOLD,
     FEATURE_IMPORTANCE_PATH,
+    INTEREST_INSIGHTS_PATH,
     METADATA,
     METADATA_PATH,
     MODEL_PATH,
     ARTIFACT_DIR,
-    load_feature_importance,
     predict_once,
-    project_dimensions,
-    what_if,
 )
 
 
@@ -29,8 +27,8 @@ ROOT = Path(__file__).resolve().parent
 FIGURE_DIR = ARTIFACT_DIR / "figures"
 
 app = FastAPI(
-    title="ICO Funding Confidence API",
-    description="Backend API for the ICO Funding Confidence dashboard.",
+    title="Prediksi Pendanaan ICO API",
+    description="Backend API for the ICO funding prediction dashboard.",
     version="1.0.0",
 )
 
@@ -117,7 +115,7 @@ def get_model():
 def root():
     return {
         "ok": True,
-        "service": "ICO Funding Confidence API",
+        "service": "Prediksi Pendanaan ICO API",
         "model": BEST_MODEL_NAME,
         "threshold": round(BEST_THRESHOLD, 2),
         "docs": "/docs",
@@ -144,6 +142,8 @@ def metadata():
         "validation": read_csv_records(ARTIFACT_DIR / "validation_model_comparison.csv"),
         "featureImportance": read_csv_records(FEATURE_IMPORTANCE_PATH, limit=12),
         "featureAudit": read_csv_records(ARTIFACT_DIR / "feature_audit.csv"),
+        "featureLineage": read_csv_records(ARTIFACT_DIR / "dashboard_feature_mapping.csv"),
+        "interestInsights": read_csv_records(INTEREST_INSIGHTS_PATH),
         "scenarioCheck": read_csv_records(ARTIFACT_DIR / "scenario_probability_check.csv"),
         "dataQuality": read_json(ARTIFACT_DIR / "data_quality_report.json"),
         "figures": get_figure_list(),
@@ -161,19 +161,7 @@ def predict(payload: dict = Body(default_factory=dict)):
     try:
         model = get_model()
         prediction = predict_once(model, payload)
-        engineered_input = prediction.pop("engineered_input")
-        output = {
-            "ok": True,
-            **prediction,
-            "project_dimensions": project_dimensions(payload, engineered_input),
-            "strategy_configurator": what_if(model, payload),
-            "feature_contribution": load_feature_importance(),
-            "metadata": {
-                "target": METADATA.get("target"),
-                "selection_metric": METADATA.get("selection_metric"),
-                "target_definition": METADATA.get("target_definition"),
-            },
-        }
+        output = {"ok": True, **prediction}
         return json_safe(output)
     except Exception as exc:
         return JSONResponse(

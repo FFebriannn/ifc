@@ -134,7 +134,7 @@ function formatFeatureName(name) {
   const cleaned = String(name || "").replace(/^num__|^cat__/, "");
   const labels = {
     num_blocked_countries: "Blocked Countries",
-    interest_level: "Interest Level",
+    interest_level: "Minat Historis",
     fundraising_goal_amount_log: "Fundraising Goal",
     has_exact_dates: "Exact Dates",
     category_clean_Platform: "Kategori: Platform",
@@ -153,19 +153,34 @@ function formatFeatureName(name) {
   return labels[cleaned] || cleaned.replace(/_/g, " ");
 }
 
-function confidenceBand(probability) {
-  if (probability >= 75) {
-    return { key: "high", label: "Confidence Tinggi", action: "Sinyal model kuat; tetap cek kualitas target dan dokumen proyek." };
-  }
-  if (probability >= 45) {
-    return { key: "medium", label: "Confidence Sedang", action: "Sinyal model campuran; cek ulang regulasi, payment, dan transparansi." };
-  }
-  return { key: "low", label: "Confidence Rendah", action: "Sinyal model lemah; perlakukan sebagai kandidat risiko tinggi." };
-}
-
 function setActiveTab(name) {
   $$(".tab").forEach((button) => button.classList.toggle("active", button.dataset.tab === name));
   $$(".tab-panel").forEach((panel) => panel.classList.toggle("active", panel.id === name));
+}
+
+function validatePredictionInput(payload) {
+  const requiredFields = [
+    ["category", "Kategori"],
+    ["role_of_token", "Role Token"],
+    ["token_type", "Token Type"]
+  ];
+
+  for (const [key, label] of requiredFields) {
+    const value = String(payload[key] || "").trim();
+    if (!value || value.toLowerCase() === "unknown") {
+      return `${label} wajib dipilih dan tidak boleh Unknown.`;
+    }
+  }
+
+  if (!Number.isFinite(payload.fundraising_goal_amount) || payload.fundraising_goal_amount <= 0) {
+    return "Fundraising Goal USD wajib diisi lebih dari 0.";
+  }
+
+  if (!payload.accepts.length) {
+    return "Pilih minimal satu payment.";
+  }
+
+  return "";
 }
 
 function formPayload() {
@@ -175,7 +190,6 @@ function formPayload() {
     category: $("#category").value,
     role_of_token: $("#roleOfToken").value,
     token_type: $("#tokenType").value,
-    interest_level: Number($("#interestLevel").value),
     fundraising_goal_amount: Number($("#fundraisingGoal").value || 0),
     accepts: payments,
     cant_participate: blockedCountries.join(", "),
@@ -264,7 +278,6 @@ function fillSample() {
   $("#category").value = "Platform";
   $("#roleOfToken").value = "Utility";
   $("#tokenType").value = "ERC20";
-  $("#interestLevel").value = "3";
   $("#fundraisingGoal").value = "5000000";
   setBlockedCountries([]);
   $('[name="has_exact_dates"]').checked = true;
@@ -274,13 +287,13 @@ function fillSample() {
   $$("#paymentGroup input").forEach((input) => {
     input.checked = ["ETH", "BTC", "USDT"].includes(input.value);
   });
+  resetPredictionOutput();
 }
 
 function fillRiskSample() {
-  $("#category").value = "Unknown";
-  $("#roleOfToken").value = "Unknown";
-  $("#tokenType").value = "Unknown";
-  $("#interestLevel").value = "0";
+  $("#category").value = "Other";
+  $("#roleOfToken").value = "Utility";
+  $("#tokenType").value = "BEP-20";
   $("#fundraisingGoal").value = "50000000";
   setBlockedCountries(["USA", "China", "Canada", "North Korea", "Iran", "Cuba", "Syria", "Sudan"]);
   $('[name="has_exact_dates"]').checked = false;
@@ -288,62 +301,40 @@ function fillRiskSample() {
   $('[name="has_personal_cap"]').checked = false;
   $('[name="has_token_issue_info"]').checked = false;
   $$("#paymentGroup input").forEach((input) => {
-    input.checked = false;
+    input.checked = input.value === "BNB";
   });
+  resetPredictionOutput();
+}
+
+function resetPredictionOutput() {
+  $("#resultPanel").classList.remove("result-funded", "result-not-funded", "result-error");
+  $("#predictionLabel").textContent = "Belum ada prediksi";
+  $("#actionText").textContent = "Isi data proyek lalu klik Prediksi Pendanaan.";
+  $("#interestSummary").textContent = "Belum tersedia.";
 }
 
 function renderPrediction(result) {
+  const panel = $("#resultPanel");
+  panel.classList.remove("result-funded", "result-not-funded", "result-error");
+
   if (!result.ok) {
-    $("#riskLevel").innerHTML = `<div class="error-box">${result.error || "Prediksi gagal."}</div>`;
+    panel.classList.add("result-error");
+    $("#predictionLabel").textContent = "Prediksi gagal";
+    $("#actionText").textContent = result.error || "Prediksi gagal.";
+    $("#interestSummary").textContent = "Belum tersedia.";
     return;
   }
 
-  const probability = Number(result.funding_confidence_percent ?? result.funded_probability_percent ?? 0);
-  const angle = Math.max(0, Math.min(360, probability * 3.6));
-  const band = confidenceBand(probability);
-  $("#scoreRing").style.setProperty("--score", `${angle}deg`);
-  $("#scoreRing").classList.remove("low", "medium", "high");
-  $("#scoreRing").classList.add(band.key);
-  $("#bandMarker").style.setProperty("--left", `${Math.max(0, Math.min(100, probability))}%`);
-  $("#probabilityValue").textContent = `${probability.toFixed(1)}%`;
+  panel.classList.add(result.prediction_class === 1 ? "result-funded" : "result-not-funded");
   $("#predictionLabel").textContent = result.prediction_label;
-  $("#riskLevel").textContent = `${result.risk_level} | ${band.label}`;
-  $("#actionText").textContent = band.action;
-  $("#healthScore").textContent = result.health_score;
-  $("#thresholdUsed").textContent = result.threshold_used;
+  $("#actionText").textContent = result.prediction_summary || "-";
   $("#modelName").textContent = result.model_name || "Model";
 
-  const dimensions = result.project_dimensions || {};
-  const dimensionLabels = {
-    token_strength: "Token",
-    fundraising_readiness: "Fundraising",
-    transparency: "Transparansi",
-    community_interest: "Minat",
-    payment_flexibility: "Payment",
-    regulatory_simplicity: "Regulasi"
-  };
-  $("#dimensionList").innerHTML = Object.entries(dimensions)
-    .map(([key, value]) => {
-      const label = dimensionLabels[key] || key.replace(/_/g, " ");
-      return `
-        <div class="bar-row">
-          <span>${label}</span>
-          <div class="bar"><span style="--value:${Number(value || 0)}%"></span></div>
-          <span>${Number(value || 0).toFixed(0)}</span>
-        </div>
-      `;
-    })
-    .join("");
-
-  const simulations = result.strategy_configurator?.simulations || [];
-  $("#whatIf").innerHTML = simulations.length
-    ? simulations.slice(0, 4).map((item) => `
-        <div class="what-item">
-          <span>${item.strategy}</span>
-          <span>${item.impact >= 0 ? "+" : ""}${item.impact}%</span>
-        </div>
-      `).join("")
-    : `<div class="what-item"><span>Tidak ada skenario tambahan</span><span>0%</span></div>`;
+  const interest = result.historical_interest || {};
+  $("#interestSummary").innerHTML = `
+    <strong>${interest.label || "-"}</strong>
+    <span>${interest.summary || "Minat historis belum tersedia."}</span>
+  `;
 }
 
 function renderModelSummary(payload) {
@@ -356,7 +347,7 @@ function renderModelSummary(payload) {
     ["Threshold", metadata.best_threshold ?? "-"],
     ["F1 Macro", formatMetric(evaluation.F1_Macro)],
     ["AUC ROC", formatMetric(evaluation.AUC_ROC)],
-    ["Pending Recall", formatMetric(evaluation.Recall_Pending)],
+    ["Recall Tidak Didanai", formatMetric(evaluation.Recall_Pending)],
     ["Rows Dedup", formatCount(dataQuality.deduplicated_rows)]
   ];
 
@@ -372,12 +363,12 @@ function renderDataQuality(payload) {
   const dataQuality = payload.dataQuality || {};
   const targetDistribution = dataQuality.target_distribution || {};
   const funded = Number(targetDistribution["1"] || 0);
-  const pending = Number(targetDistribution["0"] || 0);
+  const notFunded = Number(targetDistribution["0"] || 0);
   const items = [
     ["Raw Rows", formatCount(dataQuality.raw_rows)],
     ["Unique Rows", formatCount(dataQuality.deduplicated_rows)],
     ["Duplicates Removed", formatCount(dataQuality.duplicates_removed)],
-    ["Funded / Pending", `${formatCount(funded)} / ${formatCount(pending)}`],
+    ["Didanai / Tidak Didanai", `${formatCount(funded)} / ${formatCount(notFunded)}`],
     ["Clean Categories", formatCount(dataQuality.category_count_after_cleaning)],
     ["Token Types", formatCount(dataQuality.token_type_count_after_cleaning)]
   ];
@@ -396,14 +387,29 @@ function renderDataQuality(payload) {
 }
 
 function renderValidationTable(rows) {
-  const metrics = ["model", "Accuracy", "F1_Macro", "F1_Pending", "F1_Funded", "AUC_ROC"];
+  const metrics = [
+    "model",
+    "Threshold",
+    "Accuracy",
+    "F1_Macro",
+    "Recall_Pending",
+    "F1_Pending",
+    "Recall_Funded",
+    "F1_Funded",
+    "AUC_ROC",
+    "Selection_Score"
+  ];
   const labels = {
     model: "Model",
+    Threshold: "Threshold",
     Accuracy: "Accuracy",
     F1_Macro: "F1 Macro",
-    F1_Pending: "F1 Pending",
-    F1_Funded: "F1 Funded",
-    AUC_ROC: "AUC"
+    Recall_Pending: "Recall Tidak Didanai",
+    F1_Pending: "F1 Tidak Didanai",
+    Recall_Funded: "Recall Didanai",
+    F1_Funded: "F1 Didanai",
+    AUC_ROC: "AUC",
+    Selection_Score: "Selection"
   };
 
   $("#validationTable").innerHTML = `
@@ -417,6 +423,29 @@ function renderValidationTable(rows) {
             const value = metric === "model" ? row[metric] : formatMetric(row[metric]);
             return `<td>${value}</td>`;
           }).join("")}
+        </tr>
+      `).join("")}
+    </tbody>
+  `;
+}
+
+function renderFeatureLineage(rows) {
+  const columns = ["ui_input", "source_column", "model_feature", "explanation"];
+  const labels = {
+    ui_input: "Input UI",
+    source_column: "Kolom Asal",
+    model_feature: "Fitur Model",
+    explanation: "Keterangan"
+  };
+
+  $("#featureLineageTable").innerHTML = `
+    <thead>
+      <tr>${columns.map((column) => `<th>${labels[column]}</th>`).join("")}</tr>
+    </thead>
+    <tbody>
+      ${(rows || []).map((row) => `
+        <tr>
+          ${columns.map((column) => `<td>${row[column] ?? "-"}</td>`).join("")}
         </tr>
       `).join("")}
     </tbody>
@@ -461,6 +490,7 @@ async function loadMetadata() {
   renderModelSummary(payload);
   renderDataQuality(payload);
   renderValidationTable(payload.validation || []);
+  renderFeatureLineage(payload.featureLineage || []);
   renderImportance(payload.featureImportance || []);
   renderFigures(state.figures);
 
@@ -471,6 +501,13 @@ async function loadMetadata() {
 
 async function submitPrediction(event) {
   event.preventDefault();
+  const payload = formPayload();
+  const validationError = validatePredictionInput(payload);
+  if (validationError) {
+    renderPrediction({ ok: false, error: validationError });
+    return;
+  }
+
   const button = $(".primary-button");
   button.disabled = true;
   button.textContent = "Memproses";
@@ -479,7 +516,7 @@ async function submitPrediction(event) {
     const response = await fetch(apiUrl("/api/predict"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(formPayload())
+      body: JSON.stringify(payload)
     });
     const result = await response.json();
     renderPrediction(result);
@@ -487,7 +524,7 @@ async function submitPrediction(event) {
     renderPrediction({ ok: false, error: err.message });
   } finally {
     button.disabled = false;
-    button.textContent = "Prediksi";
+    button.textContent = "Prediksi Pendanaan";
   }
 }
 
@@ -537,7 +574,7 @@ function init() {
   $("#fillCommonRestrictions").addEventListener("click", applyCommonRestrictions);
   $("#clearBlockedCountries").addEventListener("click", () => setBlockedCountries([]));
   renderCountrySelector();
-  fillSample();
+  resetPredictionOutput();
   scheduleSessionWarmup(true);
   loadMetadata().catch((err) => {
     $("#healthStatus").textContent = "Metadata error";

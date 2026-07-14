@@ -4,7 +4,6 @@ role_of_token_clean,categorical,0.0,3
 token_type_clean,categorical,0.0,16
 fundraising_goal_amount_log,numerical,88.31,42
 fundraising_goal_missing,numerical,0.0,2
-interest_level,numerical,0.0,4
 accepts_ETH,numerical,0.0,2
 accepts_BTC,numerical,0.0,2
 accepts_USDT,numerical,0.0,2

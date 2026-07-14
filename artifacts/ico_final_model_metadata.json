@@ -4,21 +4,21 @@
   "target": "is_funded",
   "target_column": "is_funded",
   "target_definition": "is_funded = 1 jika received_money memiliki nilai dana valid; 0 jika Pending/tidak valid.",
-  "display_metric_name": "Funding Confidence",
-  "best_threshold": 0.47,
-  "selection_metric": "Pending-focused score = 0.45*F1_Pending + 0.30*Recall_Pending + 0.20*F1_Macro + 0.05*AUC_ROC",
+  "display_metric_name": "Prediksi Pendanaan",
+  "best_threshold": 0.79,
+  "selection_metric": "Selection score = 0.50*F1_Macro + 0.30*AUC_ROC + 0.20*F1_Pending",
   "test_metrics": {
-    "Threshold": 0.47,
-    "Accuracy": 0.6203703703703703,
-    "Precision_Funded": 0.8450704225352113,
-    "Recall_Funded": 0.6666666666666666,
-    "F1_Funded": 0.7453416149068323,
-    "Precision_Pending": 0.1891891891891892,
-    "Recall_Pending": 0.3888888888888889,
-    "F1_Pending": 0.2545454545454545,
-    "F1_Macro": 0.4999435347261434,
-    "AUC_ROC": 0.5765432098765432,
-    "Selection_Score": 0.360027988651177
+    "Threshold": 0.79,
+    "Accuracy": 0.6481481481481481,
+    "Precision_Funded": 0.8421052631578947,
+    "Recall_Funded": 0.7111111111111111,
+    "F1_Funded": 0.7710843373493976,
+    "Precision_Pending": 0.1875,
+    "Recall_Pending": 0.3333333333333333,
+    "F1_Pending": 0.24,
+    "F1_Macro": 0.5055421686746988,
+    "AUC_ROC": 0.6080246913580246,
+    "Selection_Score": 0.48317849174475674
   },
   "all_features": [
     "category_clean",
@@ -26,7 +26,6 @@
     "token_type_clean",
     "fundraising_goal_amount_log",
     "fundraising_goal_missing",
-    "interest_level",
     "accepts_ETH",
     "accepts_BTC",
     "accepts_USDT",
@@ -49,7 +48,6 @@
   "numerical_features": [
     "fundraising_goal_amount_log",
     "fundraising_goal_missing",
-    "interest_level",
     "accepts_ETH",
     "accepts_BTC",
     "accepts_USDT",
@@ -107,10 +105,11 @@
     "is_success"
   ],
   "class_mapping": {
-    "0": "Pending/Belum Terdanai",
-    "1": "Terdanai"
+    "0": "Tidak Didanai",
+    "1": "Didanai"
   },
-  "feature_set_description": "Dashboard feature set; only fields visible in the web form.",
+  "feature_set_description": "Dashboard feature set; interest is presented as historical insight, not as a user input.",
+  "manual_interest_input": false,
   "split_strategy": "60% train, 20% validation, 20% test after deduplication",
   "training_adjustment": {
     "mode": "dashboard",
@@ -122,32 +121,32 @@
   },
   "probability_summary_on_deduplicated_dataset": {
     "count": 539.0,
-    "mean": 0.5870455675030217,
-    "std": 0.22956701172759333,
-    "min": 0.03628496660761018,
-    "0.1%": 0.058601150779375895,
-    "0.5%": 0.08311992432861912,
-    "1%": 0.11269387219224022,
-    "5%": 0.313505967456951,
-    "10%": 0.37313024526657707,
-    "25%": 0.37313024526657707,
-    "50%": 0.6135922429109477,
-    "75%": 0.7861055957388999,
-    "90%": 0.9344539996550414,
-    "95%": 0.9565166944995648,
-    "99%": 0.988653061494004,
-    "max": 0.9992681002633407
+    "mean": 0.8315816578286073,
+    "std": 0.13660876722935608,
+    "min": 0.07611666629477935,
+    "0.1%": 0.08731868118105085,
+    "0.5%": 0.14449003108154518,
+    "1%": 0.20725735624469216,
+    "5%": 0.6275616064120823,
+    "10%": 0.7553803664799127,
+    "25%": 0.7553803664799127,
+    "50%": 0.8793310150512594,
+    "75%": 0.9249797242041244,
+    "90%": 0.9665584078732167,
+    "95%": 0.9796839165227976,
+    "99%": 0.9934461548952941,
+    "max": 0.9995525891982279
   },
   "scenario_probability_check": [
     {
       "scenario": "dashboard_bad_sparse",
-      "funding_confidence": 0.0029972944241020015
+      "funding_confidence": 0.004690005223566916
     },
     {
       "scenario": "dashboard_good_sample",
-      "funding_confidence": 0.9963557633085464
+      "funding_confidence": 0.9684944978033612
     }
   ],
-  "sklearn_version": "1.6.1",
+  "sklearn_version": "1.7.2",
   "random_state": 42
 }

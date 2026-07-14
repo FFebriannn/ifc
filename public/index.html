@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>ICO Funding Confidence Dashboard</title>
+    <title>Prediksi Pendanaan ICO</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -13,7 +13,7 @@
     <header class="topbar">
       <div>
         <p class="eyebrow">ICO Model Dashboard</p>
-        <h1>ICO Funding Confidence</h1>
+        <h1>Prediksi Pendanaan ICO</h1>
       </div>
       <div class="header-meta">
         <div class="model-chip" id="topMeta">Loading model</div>
@@ -44,7 +44,8 @@
               <div class="field-grid">
                 <div class="field">
                   <label for="category">Kategori</label>
-                  <select id="category" name="category">
+                  <select id="category" name="category" required>
+                    <option value="" selected disabled>Pilih kategori</option>
                     <option>Platform</option>
                     <option>Blockchain Service</option>
                     <option>Protocol</option>
@@ -56,22 +57,22 @@
                     <option>Social Network</option>
                     <option>Artificial Intelligence</option>
                     <option>Other</option>
-                    <option>Unknown</option>
                   </select>
                 </div>
 
                 <div class="field">
                   <label for="roleOfToken">Role Token</label>
-                  <select id="roleOfToken" name="role_of_token">
+                  <select id="roleOfToken" name="role_of_token" required>
+                    <option value="" selected disabled>Pilih role token</option>
                     <option>Utility</option>
                     <option>Governance</option>
-                    <option>Unknown</option>
                   </select>
                 </div>
 
                 <div class="field">
                   <label for="tokenType">Token Type</label>
-                  <select id="tokenType" name="token_type">
+                  <select id="tokenType" name="token_type" required>
+                    <option value="" selected disabled>Pilih token type</option>
                     <option>ERC20</option>
                     <option>BEP-20</option>
                     <option>Solana</option>
@@ -80,20 +81,9 @@
                     <option>Polkadot</option>
                     <option>ERC721</option>
                     <option>Flow</option>
-                    <option>Unknown</option>
                   </select>
                 </div>
 
-                <div class="field">
-                  <label for="interestLevel">Interest Level</label>
-                  <select id="interestLevel" name="interest_level">
-                    <option value="0">Not Rated</option>
-                    <option value="1">Low</option>
-                    <option value="2">Medium</option>
-                    <option value="3" selected>High</option>
-                    <option value="4">Very High</option>
-                  </select>
-                </div>
               </div>
             </section>
 
@@ -102,7 +92,7 @@
               <div class="field-grid compact">
                 <div class="field">
                   <label for="fundraisingGoal">Fundraising Goal USD</label>
-                  <input id="fundraisingGoal" name="fundraising_goal_amount" type="number" min="0" step="1000" value="5000000" />
+                  <input id="fundraisingGoal" name="fundraising_goal_amount" type="number" min="0" step="1000" placeholder="Contoh: 5000000" required />
                 </div>
 
                 <div class="field">
@@ -126,9 +116,9 @@
             <section class="form-section">
               <h3>Payment</h3>
               <div class="check-grid" id="paymentGroup">
-                <label><input type="checkbox" value="ETH" checked /> ETH</label>
-                <label><input type="checkbox" value="BTC" checked /> BTC</label>
-                <label><input type="checkbox" value="USDT" checked /> USDT</label>
+                <label><input type="checkbox" value="ETH" /> ETH</label>
+                <label><input type="checkbox" value="BTC" /> BTC</label>
+                <label><input type="checkbox" value="USDT" /> USDT</label>
                 <label><input type="checkbox" value="USDC" /> USDC</label>
                 <label><input type="checkbox" value="BNB" /> BNB</label>
               </div>
@@ -137,52 +127,27 @@
             <section class="form-section">
               <h3>Transparansi dan Regulasi</h3>
               <div class="check-grid">
-                <label><input name="has_exact_dates" type="checkbox" checked /> Exact Dates</label>
-                <label><input name="has_whitelist" type="checkbox" checked /> Whitelist/KYC</label>
-                <label><input name="has_personal_cap" type="checkbox" checked /> Personal Cap</label>
-                <label><input name="has_token_issue_info" type="checkbox" checked /> Token Issue Info</label>
+                <label><input name="has_exact_dates" type="checkbox" /> Exact Dates</label>
+                <label><input name="has_whitelist" type="checkbox" /> Whitelist/KYC</label>
+                <label><input name="has_personal_cap" type="checkbox" /> Personal Cap</label>
+                <label><input name="has_token_issue_info" type="checkbox" /> Token Issue Info</label>
               </div>
             </section>
 
-            <button class="primary-button" type="submit">Prediksi Funding Confidence</button>
+            <button class="primary-button" type="submit">Prediksi Pendanaan</button>
           </section>
 
-          <section class="panel result-panel">
+          <section class="panel result-panel" id="resultPanel">
             <div class="panel-head">
               <h2>Hasil</h2>
               <span id="modelName" class="mini-pill">Model</span>
             </div>
-            <div class="score-ring" id="scoreRing">
-              <span id="probabilityValue">-</span>
-              <small>Funding Confidence</small>
-            </div>
-            <div class="confidence-band">
-              <div class="band-track"><span id="bandMarker"></span></div>
-              <div class="band-labels">
-                <span>Rendah</span>
-                <span>Sedang</span>
-                <span>Tinggi</span>
-              </div>
-            </div>
             <div class="result-main">
               <strong id="predictionLabel">Belum ada prediksi</strong>
-              <span id="riskLevel">Belum dihitung.</span>
-              <small id="actionText">-</small>
+              <small id="actionText">Isi data proyek lalu klik Prediksi Pendanaan.</small>
             </div>
-            <div class="metric-grid">
-              <div class="metric">
-                <span>Health Score</span>
-                <strong id="healthScore">-</strong>
-              </div>
-              <div class="metric">
-                <span>Threshold</span>
-                <strong id="thresholdUsed">-</strong>
-              </div>
-            </div>
-            <h3 class="section-label">Dimensi</h3>
-            <div class="dimension-list" id="dimensionList"></div>
-            <h3 class="section-label">Prioritas</h3>
-            <div class="what-if" id="whatIf"></div>
+            <h3 class="section-label">Minat Historis <span class="section-note">(info, tidak memengaruhi prediksi)</span></h3>
+            <div class="summary-box" id="interestSummary">Belum tersedia.</div>
           </section>
         </form>
       </section>
@@ -197,10 +162,16 @@
             <h2>Ringkasan Model</h2>
             <div class="model-summary" id="modelSummary"></div>
           </section>
-          <section class="panel">
+          <section class="panel wide-panel">
             <h2>Perbandingan Model</h2>
             <div class="table-wrap">
               <table id="validationTable"></table>
+            </div>
+          </section>
+          <section class="panel wide-panel">
+            <h2>Fitur Setelah Cleaning</h2>
+            <div class="table-wrap">
+              <table id="featureLineageTable"></table>
             </div>
           </section>
           <section class="panel">
