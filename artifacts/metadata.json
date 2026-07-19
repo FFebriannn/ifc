@@ -1,0 +1,1062 @@
+{
+  "project": "ICO Funding Confidence Classifier",
+  "target": "is_funded",
+  "target_definition": "1 = Didanai (received_money berisi nominal valid), 0 = Tidak Didanai (received_money = 'Pending')",
+  "class_mapping": {
+    "0": "Tidak Didanai",
+    "1": "Didanai"
+  },
+  "random_state": 42,
+  "decision_threshold": 0.5,
+  "model_selection_basis": "cross_validation (F1_Pending_mean pada data latih); data uji dipakai hanya sebagai laporan hold-out",
+  "best_model_name": "XGBoost",
+  "feature_columns": [
+    "category_clean",
+    "token_type_clean",
+    "fundraising_goal_usd",
+    "total_tokens_num",
+    "num_payment_currencies",
+    "num_blocked_countries",
+    "has_exact_dates",
+    "has_whitelist",
+    "has_personal_cap",
+    "is_governance_token",
+    "fundraising_goal_missing",
+    "total_tokens_missing"
+  ],
+  "categorical_features": [
+    "category_clean",
+    "token_type_clean"
+  ],
+  "numeric_features": [
+    "fundraising_goal_usd",
+    "total_tokens_num",
+    "num_payment_currencies",
+    "num_blocked_countries",
+    "has_exact_dates",
+    "has_whitelist",
+    "has_personal_cap",
+    "is_governance_token",
+    "fundraising_goal_missing",
+    "total_tokens_missing"
+  ],
+  "app_facing_features": [
+    "category_clean",
+    "token_type_clean",
+    "fundraising_goal_usd",
+    "total_tokens_num",
+    "num_payment_currencies",
+    "num_blocked_countries",
+    "has_exact_dates",
+    "has_whitelist",
+    "has_personal_cap",
+    "is_governance_token"
+  ],
+  "internal_missing_flags": [
+    "fundraising_goal_missing",
+    "total_tokens_missing"
+  ],
+  "preprocessing_note": "Seluruh transformasi numerik (log1p, imputasi median, scaling) dan kategorikal (imputasi, one-hot encoding + pengelompokan kategori langka) sudah dibungkus di dalam best_model.joblib. app.py cukup mengirim category_clean, token_type_clean, dan nilai MENTAH (fundraising_goal_usd dalam USD, total_tokens_num dalam jumlah token) apa adanya -- tanpa perlu log1p atau transformasi numerik manual apa pun.",
+  "category_options": [
+    "Artificial Intelligence",
+    "Blockchain Service",
+    "DeFi",
+    "Exchange",
+    "Gaming",
+    "Lainnya",
+    "Marketplace",
+    "Platform",
+    "Protocol",
+    "Social Network",
+    "Wallet"
+  ],
+  "token_type_options": [
+    "BEP-20",
+    "Chromia",
+    "Cosmos Network",
+    "ERC-1404",
+    "ERC20",
+    "ERC721",
+    "ERC777",
+    "Flow",
+    "NEAR Blockchain",
+    "NEP-5",
+    "Ontology",
+    "Own blockchain",
+    "Polkadot",
+    "Polygon",
+    "Solana",
+    "Unknown"
+  ],
+  "dataset_summary": {
+    "raw_rows": 12380,
+    "deduplicated_rows": 539,
+    "duplicates_removed": 11841,
+    "target_distribution": {
+      "1": 447,
+      "0": 92
+    },
+    "train_rows": 431,
+    "test_rows": 108,
+    "feature_count": 12
+  },
+  "cv_comparison": [
+    {
+      "model": "XGBoost",
+      "Accuracy_mean": 0.5799,
+      "Accuracy_std": 0.0384,
+      "F1_Macro_mean": 0.5238,
+      "F1_Macro_std": 0.0317,
+      "F1_Pending_mean": 0.3613,
+      "F1_Pending_std": 0.0308,
+      "ROC_AUC_mean": 0.6322,
+      "ROC_AUC_std": 0.0621
+    },
+    {
+      "model": "Logistic Regression",
+      "Accuracy_mean": 0.5939,
+      "Accuracy_std": 0.0415,
+      "F1_Macro_mean": 0.527,
+      "F1_Macro_std": 0.0329,
+      "F1_Pending_mean": 0.3503,
+      "F1_Pending_std": 0.0311,
+      "ROC_AUC_mean": 0.6186,
+      "ROC_AUC_std": 0.0591
+    },
+    {
+      "model": "CatBoost",
+      "Accuracy_mean": 0.5984,
+      "Accuracy_std": 0.0413,
+      "F1_Macro_mean": 0.5282,
+      "F1_Macro_std": 0.0362,
+      "F1_Pending_mean": 0.3474,
+      "F1_Pending_std": 0.0443,
+      "ROC_AUC_mean": 0.6281,
+      "ROC_AUC_std": 0.0414
+    },
+    {
+      "model": "LightGBM",
+      "Accuracy_mean": 0.5776,
+      "Accuracy_std": 0.0407,
+      "F1_Macro_mean": 0.5145,
+      "F1_Macro_std": 0.0347,
+      "F1_Pending_mean": 0.3408,
+      "F1_Pending_std": 0.0399,
+      "ROC_AUC_mean": 0.6256,
+      "ROC_AUC_std": 0.0657
+    },
+    {
+      "model": "Random Forest",
+      "Accuracy_mean": 0.6264,
+      "Accuracy_std": 0.0138,
+      "F1_Macro_mean": 0.5287,
+      "F1_Macro_std": 0.0145,
+      "F1_Pending_mean": 0.3143,
+      "F1_Pending_std": 0.0261,
+      "ROC_AUC_mean": 0.591,
+      "ROC_AUC_std": 0.0573
+    }
+  ],
+  "test_comparison": [
+    {
+      "model": "Logistic Regression",
+      "Accuracy": 0.6204,
+      "Precision_Funded": 0.8551,
+      "Recall_Funded": 0.6556,
+      "F1_Funded": 0.7421,
+      "Precision_Pending": 0.2051,
+      "Recall_Pending": 0.4444,
+      "F1_Pending": 0.2807,
+      "F1_Macro": 0.5114,
+      "ROC_AUC": 0.6102
+    },
+    {
+      "model": "XGBoost",
+      "Accuracy": 0.6111,
+      "Precision_Funded": 0.8529,
+      "Recall_Funded": 0.6444,
+      "F1_Funded": 0.7342,
+      "Precision_Pending": 0.2,
+      "Recall_Pending": 0.4444,
+      "F1_Pending": 0.2759,
+      "F1_Macro": 0.505,
+      "ROC_AUC": 0.6201
+    },
+    {
+      "model": "CatBoost",
+      "Accuracy": 0.5926,
+      "Precision_Funded": 0.8382,
+      "Recall_Funded": 0.6333,
+      "F1_Funded": 0.7215,
+      "Precision_Pending": 0.175,
+      "Recall_Pending": 0.3889,
+      "F1_Pending": 0.2414,
+      "F1_Macro": 0.4814,
+      "ROC_AUC": 0.5657
+    },
+    {
+      "model": "LightGBM",
+      "Accuracy": 0.6204,
+      "Precision_Funded": 0.8356,
+      "Recall_Funded": 0.6778,
+      "F1_Funded": 0.7485,
+      "Precision_Pending": 0.1714,
+      "Recall_Pending": 0.3333,
+      "F1_Pending": 0.2264,
+      "F1_Macro": 0.4874,
+      "ROC_AUC": 0.5855
+    },
+    {
+      "model": "Random Forest",
+      "Accuracy": 0.6296,
+      "Precision_Funded": 0.8125,
+      "Recall_Funded": 0.7222,
+      "F1_Funded": 0.7647,
+      "Precision_Pending": 0.1071,
+      "Recall_Pending": 0.1667,
+      "F1_Pending": 0.1304,
+      "F1_Macro": 0.4476,
+      "ROC_AUC": 0.5003
+    }
+  ],
+  "confusion_matrices": {
+    "Logistic Regression": [
+      [
+        8,
+        10
+      ],
+      [
+        31,
+        59
+      ]
+    ],
+    "Random Forest": [
+      [
+        3,
+        15
+      ],
+      [
+        25,
+        65
+      ]
+    ],
+    "XGBoost": [
+      [
+        8,
+        10
+      ],
+      [
+        32,
+        58
+      ]
+    ],
+    "LightGBM": [
+      [
+        6,
+        12
+      ],
+      [
+        29,
+        61
+      ]
+    ],
+    "CatBoost": [
+      [
+        7,
+        11
+      ],
+      [
+        33,
+        57
+      ]
+    ]
+  },
+  "roc_curves": {
+    "Logistic Regression": {
+      "fpr": [
+        0.0,
+        0.0,
+        0.0,
+        0.05555555555555555,
+        0.05555555555555555,
+        0.05555555555555555,
+        0.05555555555555555,
+        0.05555555555555555,
+        0.05555555555555555,
+        0.05555555555555555,
+        0.05555555555555555,
+        0.05555555555555555,
+        0.16666666666666666,
+        0.2222222222222222,
+        0.2222222222222222,
+        0.2222222222222222,
+        0.2777777777777778,
+        0.2777777777777778,
+        0.3333333333333333,
+        0.4444444444444444,
+        0.5,
+        0.5,
+        0.5,
+        0.5555555555555556,
+        0.5555555555555556,
+        0.6111111111111112,
+        0.7222222222222222,
+        0.7222222222222222,
+        0.7777777777777778,
+        0.7777777777777778,
+        0.8333333333333334,
+        0.8333333333333334,
+        0.8888888888888888,
+        0.8888888888888888,
+        1.0
+      ],
+      "tpr": [
+        0.0,
+        0.011111111111111112,
+        0.044444444444444446,
+        0.044444444444444446,
+        0.06666666666666667,
+        0.08888888888888889,
+        0.12222222222222222,
+        0.17777777777777778,
+        0.18888888888888888,
+        0.23333333333333334,
+        0.25555555555555554,
+        0.26666666666666666,
+        0.2777777777777778,
+        0.34444444444444444,
+        0.35555555555555557,
+        0.37777777777777777,
+        0.37777777777777777,
+        0.4,
+        0.4,
+        0.5777777777777777,
+        0.5777777777777777,
+        0.6,
+        0.6333333333333333,
+        0.6555555555555556,
+        0.6777777777777778,
+        0.7444444444444445,
+        0.8666666666666667,
+        0.9,
+        0.9,
+        0.9222222222222223,
+        0.9222222222222223,
+        0.9555555555555556,
+        0.9666666666666667,
+        1.0,
+        1.0
+      ]
+    },
+    "Random Forest": {
+      "fpr": [
+        0.0,
+        0.0,
+        0.05555555555555555,
+        0.05555555555555555,
+        0.05555555555555555,
+        0.1111111111111111,
+        0.1111111111111111,
+        0.1111111111111111,
+        0.1111111111111111,
+        0.16666666666666666,
+        0.2777777777777778,
+        0.2777777777777778,
+        0.3333333333333333,
+        0.3888888888888889,
+        0.3888888888888889,
+        0.5,
+        0.6111111111111112,
+        0.6111111111111112,
+        0.6666666666666666,
+        0.6666666666666666,
+        0.6666666666666666,
+        0.7222222222222222,
+        0.7222222222222222,
+        0.8333333333333334,
+        0.9444444444444444,
+        0.9444444444444444,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "tpr": [
+        0.0,
+        0.1,
+        0.1,
+        0.12222222222222222,
+        0.13333333333333333,
+        0.13333333333333333,
+        0.16666666666666666,
+        0.18888888888888888,
+        0.28888888888888886,
+        0.3,
+        0.3,
+        0.32222222222222224,
+        0.3888888888888889,
+        0.3888888888888889,
+        0.43333333333333335,
+        0.43333333333333335,
+        0.6111111111111112,
+        0.6222222222222222,
+        0.6222222222222222,
+        0.6555555555555556,
+        0.6777777777777778,
+        0.7,
+        0.7111111111111111,
+        0.7222222222222222,
+        0.8444444444444444,
+        0.8777777777777778,
+        0.9444444444444444,
+        0.9777777777777777,
+        1.0
+      ]
+    },
+    "XGBoost": {
+      "fpr": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.05555555555555555,
+        0.05555555555555555,
+        0.1111111111111111,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.2777777777777778,
+        0.2777777777777778,
+        0.3888888888888889,
+        0.4444444444444444,
+        0.4444444444444444,
+        0.5,
+        0.5,
+        0.5,
+        0.5555555555555556,
+        0.5555555555555556,
+        0.6666666666666666,
+        0.7777777777777778,
+        0.7777777777777778,
+        0.7777777777777778,
+        0.7777777777777778,
+        0.8333333333333334,
+        0.8333333333333334,
+        0.8888888888888888,
+        0.9444444444444444,
+        0.9444444444444444,
+        1.0
+      ],
+      "tpr": [
+        0.0,
+        0.011111111111111112,
+        0.044444444444444446,
+        0.1,
+        0.14444444444444443,
+        0.16666666666666666,
+        0.2111111111111111,
+        0.2111111111111111,
+        0.2222222222222222,
+        0.2222222222222222,
+        0.28888888888888886,
+        0.32222222222222224,
+        0.5,
+        0.5111111111111111,
+        0.5222222222222223,
+        0.5222222222222223,
+        0.5333333333333333,
+        0.5333333333333333,
+        0.5555555555555556,
+        0.5777777777777777,
+        0.6444444444444445,
+        0.6555555555555556,
+        0.7777777777777778,
+        0.8444444444444444,
+        0.8777777777777778,
+        0.9,
+        0.9111111111111111,
+        0.9333333333333333,
+        0.9777777777777777,
+        0.9888888888888889,
+        0.9888888888888889,
+        1.0,
+        1.0
+      ]
+    },
+    "LightGBM": {
+      "fpr": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.05555555555555555,
+        0.05555555555555555,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.2222222222222222,
+        0.2222222222222222,
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3888888888888889,
+        0.3888888888888889,
+        0.4444444444444444,
+        0.4444444444444444,
+        0.5,
+        0.5555555555555556,
+        0.6666666666666666,
+        0.6666666666666666,
+        0.7777777777777778,
+        0.8888888888888888,
+        0.8888888888888888,
+        0.8888888888888888,
+        0.9444444444444444,
+        0.9444444444444444,
+        1.0,
+        1.0
+      ],
+      "tpr": [
+        0.0,
+        0.044444444444444446,
+        0.1,
+        0.14444444444444443,
+        0.16666666666666666,
+        0.17777777777777778,
+        0.17777777777777778,
+        0.2222222222222222,
+        0.2222222222222222,
+        0.23333333333333334,
+        0.3,
+        0.34444444444444444,
+        0.5222222222222223,
+        0.5444444444444444,
+        0.5444444444444444,
+        0.5555555555555556,
+        0.5555555555555556,
+        0.5777777777777777,
+        0.6444444444444445,
+        0.6666666666666666,
+        0.6777777777777778,
+        0.6888888888888889,
+        0.8111111111111111,
+        0.8777777777777778,
+        0.9,
+        0.9222222222222223,
+        0.9333333333333333,
+        0.9555555555555556,
+        0.9555555555555556,
+        1.0
+      ]
+    },
+    "CatBoost": {
+      "fpr": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.1111111111111111,
+        0.1111111111111111,
+        0.1111111111111111,
+        0.2222222222222222,
+        0.2777777777777778,
+        0.3333333333333333,
+        0.3333333333333333,
+        0.4444444444444444,
+        0.5555555555555556,
+        0.5555555555555556,
+        0.5555555555555556,
+        0.6111111111111112,
+        0.6111111111111112,
+        0.6666666666666666,
+        0.6666666666666666,
+        0.7222222222222222,
+        0.7222222222222222,
+        0.8333333333333334,
+        0.8888888888888888,
+        0.9444444444444444,
+        0.9444444444444444,
+        0.9444444444444444,
+        0.9444444444444444,
+        1.0,
+        1.0
+      ],
+      "tpr": [
+        0.0,
+        0.011111111111111112,
+        0.03333333333333333,
+        0.05555555555555555,
+        0.08888888888888889,
+        0.14444444444444443,
+        0.15555555555555556,
+        0.18888888888888888,
+        0.23333333333333334,
+        0.23333333333333334,
+        0.25555555555555554,
+        0.2777777777777778,
+        0.2777777777777778,
+        0.34444444444444444,
+        0.34444444444444444,
+        0.4,
+        0.5777777777777777,
+        0.5888888888888889,
+        0.6,
+        0.6222222222222222,
+        0.6222222222222222,
+        0.6333333333333333,
+        0.6555555555555556,
+        0.6777777777777778,
+        0.7444444444444445,
+        0.7555555555555555,
+        0.8777777777777778,
+        0.8777777777777778,
+        0.8888888888888888,
+        0.9222222222222223,
+        0.9444444444444444,
+        0.9888888888888889,
+        0.9888888888888889,
+        1.0
+      ]
+    }
+  },
+  "classification_reports": {
+    "Logistic Regression": {
+      "Tidak Didanai": {
+        "precision": 0.20512820512820512,
+        "recall": 0.4444444444444444,
+        "f1-score": 0.2807017543859649,
+        "support": 18.0
+      },
+      "Didanai": {
+        "precision": 0.855072463768116,
+        "recall": 0.6555555555555556,
+        "f1-score": 0.7421383647798742,
+        "support": 90.0
+      },
+      "accuracy": 0.6203703703703703,
+      "macro avg": {
+        "precision": 0.5301003344481605,
+        "recall": 0.55,
+        "f1-score": 0.5114200595829195,
+        "support": 108.0
+      },
+      "weighted avg": {
+        "precision": 0.7467484206614642,
+        "recall": 0.6203703703703703,
+        "f1-score": 0.665232263047556,
+        "support": 108.0
+      }
+    },
+    "Random Forest": {
+      "Tidak Didanai": {
+        "precision": 0.10714285714285714,
+        "recall": 0.16666666666666666,
+        "f1-score": 0.13043478260869565,
+        "support": 18.0
+      },
+      "Didanai": {
+        "precision": 0.8125,
+        "recall": 0.7222222222222222,
+        "f1-score": 0.7647058823529411,
+        "support": 90.0
+      },
+      "accuracy": 0.6296296296296297,
+      "macro avg": {
+        "precision": 0.45982142857142855,
+        "recall": 0.4444444444444444,
+        "f1-score": 0.4475703324808184,
+        "support": 108.0
+      },
+      "weighted avg": {
+        "precision": 0.6949404761904762,
+        "recall": 0.6296296296296297,
+        "f1-score": 0.6589940323955668,
+        "support": 108.0
+      }
+    },
+    "XGBoost": {
+      "Tidak Didanai": {
+        "precision": 0.2,
+        "recall": 0.4444444444444444,
+        "f1-score": 0.27586206896551724,
+        "support": 18.0
+      },
+      "Didanai": {
+        "precision": 0.8529411764705882,
+        "recall": 0.6444444444444445,
+        "f1-score": 0.7341772151898734,
+        "support": 90.0
+      },
+      "accuracy": 0.6111111111111112,
+      "macro avg": {
+        "precision": 0.5264705882352941,
+        "recall": 0.5444444444444445,
+        "f1-score": 0.5050196420776953,
+        "support": 108.0
+      },
+      "weighted avg": {
+        "precision": 0.7441176470588234,
+        "recall": 0.6111111111111112,
+        "f1-score": 0.6577913574858142,
+        "support": 108.0
+      }
+    },
+    "LightGBM": {
+      "Tidak Didanai": {
+        "precision": 0.17142857142857143,
+        "recall": 0.3333333333333333,
+        "f1-score": 0.22641509433962265,
+        "support": 18.0
+      },
+      "Didanai": {
+        "precision": 0.8356164383561644,
+        "recall": 0.6777777777777778,
+        "f1-score": 0.7484662576687117,
+        "support": 90.0
+      },
+      "accuracy": 0.6203703703703703,
+      "macro avg": {
+        "precision": 0.5035225048923679,
+        "recall": 0.5055555555555555,
+        "f1-score": 0.4874406760041672,
+        "support": 108.0
+      },
+      "weighted avg": {
+        "precision": 0.7249184605348988,
+        "recall": 0.6203703703703703,
+        "f1-score": 0.6614577304471969,
+        "support": 108.0
+      }
+    },
+    "CatBoost": {
+      "Tidak Didanai": {
+        "precision": 0.175,
+        "recall": 0.3888888888888889,
+        "f1-score": 0.2413793103448276,
+        "support": 18.0
+      },
+      "Didanai": {
+        "precision": 0.8382352941176471,
+        "recall": 0.6333333333333333,
+        "f1-score": 0.7215189873417721,
+        "support": 90.0
+      },
+      "accuracy": 0.5925925925925926,
+      "macro avg": {
+        "precision": 0.5066176470588235,
+        "recall": 0.5111111111111111,
+        "f1-score": 0.48144914884329987,
+        "support": 108.0
+      },
+      "weighted avg": {
+        "precision": 0.7276960784313725,
+        "recall": 0.5925925925925926,
+        "f1-score": 0.6414957078422814,
+        "support": 108.0
+      }
+    }
+  },
+  "reference_stats": {
+    "fundraising_goal_usd": {
+      "p25": 183500.0,
+      "p50": 400000.0,
+      "p75": 879500.0,
+      "n": 51
+    },
+    "total_tokens_num": {
+      "p25": 200000000.0,
+      "p50": 1000000000.0,
+      "p75": 1000000000.0,
+      "n": 103
+    },
+    "num_payment_currencies_median": 0.0,
+    "num_blocked_countries_median": 0.0
+  },
+  "category_funded_rate": {
+    "Artificial Intelligence": 1.0,
+    "Blockchain Service": 0.793,
+    "DeFi": 0.788,
+    "Exchange": 1.0,
+    "Gaming": 0.873,
+    "Lainnya": 1.0,
+    "Marketplace": 0.812,
+    "Platform": 0.844,
+    "Protocol": 0.82,
+    "Social Network": 0.833,
+    "Wallet": 0.875
+  },
+  "token_type_funded_rate": {
+    "BEP-20": 0.893,
+    "Chromia": 1.0,
+    "Cosmos Network": 1.0,
+    "ERC-1404": 1.0,
+    "ERC20": 0.806,
+    "ERC721": 0.75,
+    "ERC777": 0.0,
+    "Flow": 0.667,
+    "NEAR Blockchain": 0.5,
+    "NEP-5": 0.0,
+    "Ontology": 1.0,
+    "Own blockchain": 0.824,
+    "Polkadot": 0.8,
+    "Polygon": 0.714,
+    "Solana": 0.85,
+    "Unknown": 0.914
+  },
+  "overall_funded_rate": 0.8293,
+  "category_distribution": {
+    "Blockchain Service": 174,
+    "Platform": 122,
+    "Protocol": 100,
+    "Gaming": 55,
+    "DeFi": 33,
+    "Exchange": 17,
+    "Marketplace": 16,
+    "Wallet": 8,
+    "Social Network": 6,
+    "Artificial Intelligence": 5,
+    "Lainnya": 3
+  },
+  "token_type_distribution": {
+    "ERC20": 341,
+    "Unknown": 105,
+    "BEP-20": 28,
+    "Solana": 20,
+    "Own blockchain": 17,
+    "Polygon": 7,
+    "Polkadot": 5,
+    "ERC721": 4,
+    "Flow": 3,
+    "Cosmos Network": 2,
+    "NEAR Blockchain": 2,
+    "NEP-5": 1,
+    "ERC777": 1,
+    "Ontology": 1,
+    "ERC-1404": 1,
+    "Chromia": 1
+  },
+  "missing_value_summary": {
+    "whitelist": 97.8,
+    "cant_participate": 97.8,
+    "min_max_personal_cap": 97.4,
+    "accepts": 85.3,
+    "fundraising_goal": 78.3,
+    "total_tokens": 75.0,
+    "token_type": 19.5,
+    "start_end_date_coin_sell": 0.0,
+    "role_of_token": 0.0,
+    "category": 0.0
+  },
+  "country_distribution": {
+    "USA": 9,
+    "China": 8,
+    "Cuba": 6,
+    "Canada": 5,
+    "Iran": 5,
+    "Syria": 5,
+    "US non-accredited investors": 4,
+    "Congo": 4,
+    "Afghanistan": 4,
+    "North Korea": 4,
+    "Central African Republic": 3,
+    "Venezuela": 3,
+    "Somalia": 3,
+    "Iraq": 3,
+    "Yemen": 3
+  },
+  "correlation_matrix": {
+    "fundraising_goal_usd": {
+      "fundraising_goal_usd": 1.0,
+      "total_tokens_num": -0.06,
+      "num_payment_currencies": 0.46,
+      "num_blocked_countries": 0.19,
+      "has_exact_dates": 0.08,
+      "has_whitelist": -0.07,
+      "has_personal_cap": 0.61,
+      "is_governance_token": 0.12,
+      "is_funded": 0.06
+    },
+    "total_tokens_num": {
+      "fundraising_goal_usd": -0.06,
+      "total_tokens_num": 1.0,
+      "num_payment_currencies": -0.03,
+      "num_blocked_countries": -0.02,
+      "has_exact_dates": 0.0,
+      "has_whitelist": -0.05,
+      "has_personal_cap": -0.03,
+      "is_governance_token": -0.01,
+      "is_funded": -0.1
+    },
+    "num_payment_currencies": {
+      "fundraising_goal_usd": 0.46,
+      "total_tokens_num": -0.03,
+      "num_payment_currencies": 1.0,
+      "num_blocked_countries": 0.26,
+      "has_exact_dates": 0.61,
+      "has_whitelist": 0.27,
+      "has_personal_cap": 0.54,
+      "is_governance_token": 0.0,
+      "is_funded": 0.04
+    },
+    "num_blocked_countries": {
+      "fundraising_goal_usd": 0.19,
+      "total_tokens_num": -0.02,
+      "num_payment_currencies": 0.26,
+      "num_blocked_countries": 1.0,
+      "has_exact_dates": 0.25,
+      "has_whitelist": 0.3,
+      "has_personal_cap": 0.22,
+      "is_governance_token": -0.02,
+      "is_funded": 0.05
+    },
+    "has_exact_dates": {
+      "fundraising_goal_usd": 0.08,
+      "total_tokens_num": 0.0,
+      "num_payment_currencies": 0.61,
+      "num_blocked_countries": 0.25,
+      "has_exact_dates": 1.0,
+      "has_whitelist": 0.19,
+      "has_personal_cap": 0.35,
+      "is_governance_token": 0.04,
+      "is_funded": -0.05
+    },
+    "has_whitelist": {
+      "fundraising_goal_usd": -0.07,
+      "total_tokens_num": -0.05,
+      "num_payment_currencies": 0.27,
+      "num_blocked_countries": 0.3,
+      "has_exact_dates": 0.19,
+      "has_whitelist": 1.0,
+      "has_personal_cap": 0.37,
+      "is_governance_token": 0.07,
+      "is_funded": 0.07
+    },
+    "has_personal_cap": {
+      "fundraising_goal_usd": 0.61,
+      "total_tokens_num": -0.03,
+      "num_payment_currencies": 0.54,
+      "num_blocked_countries": 0.22,
+      "has_exact_dates": 0.35,
+      "has_whitelist": 0.37,
+      "has_personal_cap": 1.0,
+      "is_governance_token": 0.15,
+      "is_funded": 0.04
+    },
+    "is_governance_token": {
+      "fundraising_goal_usd": 0.12,
+      "total_tokens_num": -0.01,
+      "num_payment_currencies": 0.0,
+      "num_blocked_countries": -0.02,
+      "has_exact_dates": 0.04,
+      "has_whitelist": 0.07,
+      "has_personal_cap": 0.15,
+      "is_governance_token": 1.0,
+      "is_funded": 0.03
+    },
+    "is_funded": {
+      "fundraising_goal_usd": 0.06,
+      "total_tokens_num": -0.1,
+      "num_payment_currencies": 0.04,
+      "num_blocked_countries": 0.05,
+      "has_exact_dates": -0.05,
+      "has_whitelist": 0.07,
+      "has_personal_cap": 0.04,
+      "is_governance_token": 0.03,
+      "is_funded": 1.0
+    }
+  },
+  "numeric_feature_summary": {
+    "fundraising_goal_usd": {
+      "count": 63.0,
+      "mean": 1137849.21,
+      "std": 2211887.65,
+      "min": 20000.0,
+      "25%": 150000.0,
+      "50%": 315000.0,
+      "75%": 980000.0,
+      "max": 15000000.0
+    },
+    "total_tokens_num": {
+      "count": 135.0,
+      "mean": 3511444324.76,
+      "std": 15933776671.0,
+      "min": 1000000.0,
+      "25%": 200000000.0,
+      "50%": 1000000000.0,
+      "75%": 1000000000.0,
+      "max": 156000000000.0
+    },
+    "num_payment_currencies": {
+      "count": 539.0,
+      "mean": 0.2,
+      "std": 0.59,
+      "min": 0.0,
+      "25%": 0.0,
+      "50%": 0.0,
+      "75%": 0.0,
+      "max": 5.0
+    },
+    "num_blocked_countries": {
+      "count": 539.0,
+      "mean": 0.2,
+      "std": 1.69,
+      "min": 0.0,
+      "25%": 0.0,
+      "50%": 0.0,
+      "75%": 0.0,
+      "max": 21.0
+    }
+  },
+  "outlier_summary": {
+    "fundraising_goal_usd_log": {
+      "q1": 11.918397239722838,
+      "q3": 13.791965781450486,
+      "iqr": 1.8735685417276482,
+      "lower_bound": 9.108044427131365,
+      "upper_bound": 16.602318594041957,
+      "outlier_count": 0,
+      "total_count": 63
+    },
+    "total_tokens_num_log": {
+      "q1": 19.11382792951231,
+      "q3": 20.72326583794641,
+      "iqr": 1.6094379084340993,
+      "lower_bound": 16.699671066861164,
+      "upper_bound": 23.13742270059756,
+      "outlier_count": 6,
+      "total_count": 135
+    }
+  },
+  "fundraising_goal_quartile_funded_rate": {
+    "Q1 (terendah)": {
+      "range_min": 20000.0,
+      "range_max": 150000.0,
+      "count": 19,
+      "funded_rate": 0.632
+    },
+    "Q2": {
+      "range_min": 175000.0,
+      "range_max": 315000.0,
+      "count": 13,
+      "funded_rate": 0.923
+    },
+    "Q3": {
+      "range_min": 375000.0,
+      "range_max": 900000.0,
+      "count": 15,
+      "funded_rate": 1.0
+    },
+    "Q4 (tertinggi)": {
+      "range_min": 1060000.0,
+      "range_max": 15000000.0,
+      "count": 16,
+      "funded_rate": 0.75
+    }
+  }
+}
